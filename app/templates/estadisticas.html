@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Estadísticas - Agenda Inteligente{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-100 mb-1">Estadísticas</h1>
+    <p class="text-slate-400">Visualiza el progreso y distribución de tus tareas</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Estado -->
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl shadow-black/20">
+        <h3 class="text-lg font-semibold text-slate-200 mb-4">Tareas por Estado</h3>
+        <div class="h-64">
+            <canvas id="chartEstado"></canvas>
+        </div>
+    </div>
+    
+    <!-- Prioridad -->
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-xl shadow-black/20">
+        <h3 class="text-lg font-semibold text-slate-200 mb-4">Tareas por Prioridad</h3>
+        <div class="h-64">
+            <canvas id="chartPrioridad"></canvas>
+        </div>
+    </div>
+    
+    <!-- Categoría -->
+    {% if categorias %}
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 lg:col-span-2 shadow-xl shadow-black/20">
+        <h3 class="text-lg font-semibold text-slate-200 mb-4">Tareas por Categoría</h3>
+        <div class="h-64">
+            <canvas id="chartCategoria"></canvas>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Chart Estado
+    new Chart(document.getElementById('chartEstado'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completadas', 'En Progreso', 'Pendientes'],
+            datasets: [{
+                data: [{{ completadas }}, {{ en_progreso }}, {{ pendientes }}],
+                backgroundColor: ['#10b981', '#6366f1', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#cbd5e1'
+                    }
+                }
+            }
+        }
+    });
+
+    // Chart Prioridad
+    new Chart(document.getElementById('chartPrioridad'), {
+        type: 'bar',
+        data: {
+            labels: ['Alta', 'Media', 'Baja'],
+            datasets: [{
+                label: 'Tareas',
+                data: [{{ alta }}, {{ media }}, {{ baja }}],
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#334155'
+                    },
+                    ticks: {
+                        color: '#cbd5e1'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#cbd5e1'
+                    }
+                }
+            }
+        }
+    });
+
+    // Chart Categoría
+    {% if categorias %}
+    const categoriasLabels = {{ categorias.keys() | list | tojson }};
+    const categoriasData = {{ categorias.values() | list | tojson }};
+    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+    new Chart(document.getElementById('chartCategoria'), {
+        type: 'pie',
+        data: {
+            labels: categoriasLabels,
+            datasets: [{
+                data: categoriasData,
+                backgroundColor: colors.slice(0, categoriasLabels.length),
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#cbd5e1'
+                    }
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}

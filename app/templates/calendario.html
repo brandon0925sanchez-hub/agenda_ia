@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario - Agenda Inteligente{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-slate-100 mb-1">Calendario</h1>
+    <p class="text-slate-400">Visualiza tus tareas en un calendario interactivo</p>
+</div>
+
+<div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-xl shadow-black/20 p-6">
+    <div id="calendar"></div>
+</div>
+
+<style>
+/* FullCalendar dark theme */
+#calendar .fc-theme-standard .fc-scrollgrid,
+#calendar .fc-theme-standard td,
+#calendar .fc-theme-standard th {
+    border-color: #334155;
+}
+
+#calendar .fc-toolbar-title {
+    color: #e2e8f0;
+}
+
+#calendar .fc-day-today {
+    background-color: #1e3a8a !important;
+}
+
+#calendar .fc-daygrid-day-number {
+    color: #cbd5e1;
+}
+
+#calendar .fc-col-header-cell-cushion {
+    color: #cbd5e1;
+}
+
+#calendar .fc-button {
+    background-color: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+#calendar .fc-button:hover {
+    background-color: #475569;
+}
+
+#calendar .fc-button-active {
+    background-color: #6366f1;
+    border-color: #6366f1;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'es',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: '{{ url_for('api_tareas') }}',
+        height: 'auto',
+        themeSystem: 'standard'
+    });
+    calendar.render();
+});
+</script>
+{% endblock %}

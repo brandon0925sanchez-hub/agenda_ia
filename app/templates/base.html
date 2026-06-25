@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Agenda Inteligente{% endblock %}</title>
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FullCalendar -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            font-family: 'Inter', 'sans-serif';
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    {% if current_user.is_authenticated %}
+    <!-- Navbar -->
+    <nav class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-8">
+                    <a href="{{ url_for('dashboard') }}" class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">AI</span>
+                        </div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-indigo-400 to-indigo-200 bg-clip-text text-transparent">Agenda Inteligente</span>
+                    </a>
+                    <div class="hidden md:flex items-center gap-1">
+                        <a href="{{ url_for('dashboard') }}" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-indigo-400 hover:bg-slate-700/50 transition-all {% if request.endpoint == 'dashboard' %}bg-slate-700/50 text-indigo-400{% endif %}">
+                            Dashboard
+                        </a>
+                        <a href="{{ url_for('tareas') }}" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-indigo-400 hover:bg-slate-700/50 transition-all {% if request.endpoint == 'tareas' %}bg-slate-700/50 text-indigo-400{% endif %}">
+                            Tareas
+                        </a>
+                        <a href="{{ url_for('calendario') }}" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-indigo-400 hover:bg-slate-700/50 transition-all {% if request.endpoint == 'calendario' %}bg-slate-700/50 text-indigo-400{% endif %}">
+                            Calendario
+                        </a>
+                        <a href="{{ url_for('estadisticas') }}" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-indigo-400 hover:bg-slate-700/50 transition-all {% if request.endpoint == 'estadisticas' %}bg-slate-700/50 text-indigo-400{% endif %}">
+                            Estadísticas
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-400 hidden sm:block">Hola, <span class="font-semibold text-slate-200">{{ current_user.nombre }}</span></span>
+                    <a href="{{ url_for('logout') }}" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all border border-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Cerrar sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Flash Messages -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="fade-in mb-4 p-4 rounded-xl border flex items-center gap-3 {% if category == 'success' %}bg-emerald-900/30 border-emerald-700/50 text-emerald-300{% elif category == 'danger' %}bg-red-900/30 border-red-700/50 text-red-300{% elif category == 'warning' %}bg-amber-900/30 border-amber-700/50 text-amber-300{% else %}bg-indigo-900/30 border-indigo-700/50 text-indigo-300{% endif %}">
+                        {% if category == 'success' %}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                            </svg>
+                        {% elif category == 'danger' %}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                        {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        {% endif %}
+                        <span class="font-medium">{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    
+    <!-- Notifications Container -->
+    <div id="notifications" class="fixed top-20 right-4 z-50 space-y-3"></div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    
+    <!-- Notification Script -->
+    {% if current_user.is_authenticated %}
+    <script>
+        let tareasNotificadas = new Set();
+        
+        // Solicitar permiso para notificaciones nativas del navegador
+        if ('Notification' in window) {
+            if (Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function mostrarNotificacionWeb(tarea) {
+            const container = document.getElementById('notifications');
+            const id = `notificacion-${tarea.id}`;
+            
+            // No mostrar notificación duplicada
+            if (tareasNotificadas.has(tarea.id)) return;
+            tareasNotificadas.add(tarea.id);
+
+            const notificacion = document.createElement('div');
+            notificacion.id = id;
+            notificacion.className = 'bg-amber-900/90 backdrop-blur border border-amber-500/50 text-amber-100 px-4 py-3 rounded-xl shadow-2xl max-w-sm fade-in';
+            notificacion.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-amber-500/30 rounded-lg flex items-center justify-center">
+                            <span class="text-lg">⏰</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-amber-100">${tarea.titulo}</p>
+                            <p class="text-sm text-amber-200">Vence en ${tarea.minutos_restantes} min - ${tarea.fecha_limite}</p>
+                        </div>
+                    </div>
+                    <button onclick="cerrarNotificacion('${id}', ${tarea.id})" class="text-amber-300 hover:text-amber-100 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+            container.appendChild(notificacion);
+
+            // Mostrar notificación nativa del navegador si está permitido
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('⏰ Recordatorio', {
+                    body: `${tarea.titulo} vence en ${tarea.minutos_restantes} minutos!`,
+                    icon: '/static/favicon.ico'
+                });
+            }
+        }
+
+        function cerrarNotificacion(id, tareaId) {
+            const notificacion = document.getElementById(id);
+            if (notificacion) {
+                notificacion.style.opacity = '0';
+                notificacion.style.transform = 'translateX(100%)';
+                notificacion.style.transition = 'all 0.3s ease-out';
+                setTimeout(() => notificacion.remove(), 300);
+            }
+            tareasNotificadas.delete(tareaId);
+        }
+
+        // Verificar tareas cada 60 segundos
+        setInterval(async () => {
+            try {
+                const response = await fetch('/api/tareas-proximas');
+                const tareas = await response.json();
+                tareas.forEach(tarea => mostrarNotificacionWeb(tarea));
+            } catch (error) {
+                console.error('Error al verificar tareas:', error);
+            }
+        }, 60000);
+        
+        // Verificar inmediatamente al cargar la página
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('/api/tareas-proximas');
+                const tareas = await response.json();
+                tareas.forEach(tarea => mostrarNotificacionWeb(tarea));
+            } catch (error) {
+                console.error('Error al verificar tareas:', error);
+            }
+        });
+    </script>
+    {% endif %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

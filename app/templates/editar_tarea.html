@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Tarea - Agenda Inteligente{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-slate-100 mb-1">Editar Tarea</h1>
+        <p class="text-slate-400">Modifica los detalles de tu tarea</p>
+    </div>
+    
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-8 shadow-xl shadow-black/20">
+        <form method="POST">
+            <div class="mb-6">
+                <label for="titulo" class="block text-sm font-semibold text-slate-300 mb-2">Título <span class="text-red-400">*</span></label>
+                <input type="text" id="titulo" name="titulo" value="{{ tarea.titulo }}" required class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all">
+            </div>
+            
+            <div class="mb-6">
+                <label for="descripcion" class="block text-sm font-semibold text-slate-300 mb-2">Descripción</label>
+                <textarea id="descripcion" name="descripcion" rows="4" class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all resize-none">{{ tarea.descripcion or '' }}</textarea>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label for="fecha_limite" class="block text-sm font-semibold text-slate-300 mb-2">Fecha y Hora Límite <span class="text-red-400">*</span></label>
+                    <input type="datetime-local" id="fecha_limite" name="fecha_limite" value="{{ tarea.fecha_limite.strftime('%Y-%m-%dT%H:%M') }}" required class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all">
+                </div>
+                
+                <div>
+                    <label for="prioridad" class="block text-sm font-semibold text-slate-300 mb-2">Prioridad</label>
+                    <select id="prioridad" name="prioridad" class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all">
+                        <option value="alta" {% if tarea.prioridad == 'alta' %}selected{% endif %}>Alta</option>
+                        <option value="media" {% if tarea.prioridad == 'media' %}selected{% endif %}>Media</option>
+                        <option value="baja" {% if tarea.prioridad == 'baja' %}selected{% endif %}>Baja</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label for="estado" class="block text-sm font-semibold text-slate-300 mb-2">Estado</label>
+                    <select id="estado" name="estado" class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all">
+                        <option value="pendiente" {% if tarea.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="en_progreso" {% if tarea.estado == 'en_progreso' %}selected{% endif %}>En Progreso</option>
+                        <option value="completada" {% if tarea.estado == 'completada' %}selected{% endif %}>Completada</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="categoria" class="block text-sm font-semibold text-slate-300 mb-2">Categoría</label>
+                    <input type="text" id="categoria" name="categoria" value="{{ tarea.categoria or '' }}" class="w-full px-4 py-3 rounded-xl border border-slate-600 bg-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all" placeholder="Ej: Trabajo, Personal, Estudios">
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button type="submit" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-700 text-white font-semibold py-3 rounded-xl hover:from-amber-600 hover:to-orange-800 transition-all shadow-lg shadow-amber-500/20">
+                    Actualizar Tarea
+                </button>
+                <a href="{{ url_for('tareas') }}" class="flex-1 bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl hover:bg-slate-600 transition-all text-center border border-slate-600">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
